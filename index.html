@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow-y: hidden;
+        }
+
+        .calculator {
+            height: 100vh;
+            background: #e7eaeb;
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        #display {
+            height: 30%;
+            margin: 10px;
+            margin-bottom: 35px;
+            color: rgb(10, 10, 10);
+            font-size: 35px;
+            width: 95%;
+            text-align: center;
+            border: none;
+            background: rgba(84, 207, 207, 0.703);
+            border-radius: 20px;
+            text-align: right;
+            padding-right: 10px;
+        }
+
+        #buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 20px;
+            background-color: black;
+            color: white;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #equal {
+            background-color: orangered;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calculator">
+        <input type="text" id="display" readonly>
+        <div id="buttons">
+
+            <button>1</button>
+            <button>2</button>
+            <button>3</button>
+            <button>/</button>
+            <button>4</button>
+            <button>5</button>
+            <button>6</button>
+            <button>*</button>
+            <button>7</button>
+            <button>8</button>
+            <button>9</button>
+            <button>%</button>
+            <button>00</button>
+            <button>0</button>
+            <button>.</button>
+            <button>+</button>
+            <button id="equal">=</button>
+            <button>AC</button>
+            <button>DEL</button>
+            <button>-</button>
+
+
+            <script>
+
+                const display = document.getElementById("display");
+                const buttons = document.querySelectorAll("button");
+
+                let currentInput = "";
+                let previousInput = "";
+                let expression = "";
+                let operator = "";
+                let justCalculated = false;
+
+
+                buttons.forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const value = btn.textContent;
+                        if (!isNaN(value) || value === ".") {
+                            if (justCalculated) {
+                                expression = ""
+                                currentInput = ""
+                                justCalculated = false
+                            }
+                            currentInput += value;
+                            expression += value;
+                            display.value = expression;
+                        } else if (["%", "/", "+", "-", "*"].includes(value)) {
+                            const lastChar = expression.slice(-1);
+                            if (["%", "/", "+", "-", "*"].includes(lastChar) && !currentInput) {
+                                // allow negative after *, / only
+                                if (["*", "/", "%"].includes(lastChar) && value === "-") {
+                                    expression += value;
+                                    currentInput = "-";
+                                } else {
+                                    // replace the last operator with new one
+                                    expression = expression.slice(0, -1) + value;
+                                    operator = value;
+                                }
+                                display.value = expression;
+                                return;
+                            }
+                            if (previousInput && currentInput) {
+                                previousInput = calculate(previousInput, currentInput, operator);
+                                currentInput = ""
+                                operator = value
+                                expression += previousInput + operator
+                                display.value = expression;
+                            } else {
+                                operator += value
+                                previousInput = currentInput
+                                currentInput = ""
+                                expression += operator
+                                display.value = expression
+                            }
+                        } else if (value === "=") {
+                            if (previousInput && currentInput) {
+                                const result = calculate(previousInput, currentInput, operator)
+                                display.value = result
+                                currentInput = result
+                                previousInput = ""
+                                operator = ""
+                                expression = result.toString();
+                                justCalculated = true;
+                            }
+                        } else if (value === "AC") {
+                            previousInput = ""
+                            currentInput = ""
+                            expression = ""
+                            operator = ""
+                            display.value = ""
+                        }
+
+                        else if (value === "DEL") {
+                            if (justCalculated) return;
+                            if (currentInput) {
+                                currentInput = currentInput.slice(0, -1);
+                                expression = expression.slice(0, -1);
+                                display.value = expression;
+                            }
+                        }
+                    })
+
+
+                })
+
+
+                function calculate(previousInput, currentInput, operator) {
+                    const num1 = parseFloat(previousInput)
+                    const num2 = parseFloat(currentInput)
+                    switch (operator) {
+                        case "+": return num1 + num2;
+                        case "-": return num1 - num2;
+                        case "*": return num1 * num2;
+                        case "/": return num2 !== 0 ? num1 / num2 : "Error";
+                        case "%": return (num1 * num2) / 100;
+                        default: return b;
+                    }
+                }
+
+
+
+
+
+            </script>
+
+
+        </div>
+    </div>
+</body>
+
+</html>
